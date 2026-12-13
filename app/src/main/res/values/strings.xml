@@ -1,3 +1,45 @@
 <resources>
     <string name="app_name">Brain Tease</string>
+
+    <string name="who_is_playing">Who\'s playing?</string>
+    <string name="new_player_name">New player name</string>
+    <string name="add_player">Add player</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete_title">Delete %1$s?</string>
+    <string name="delete_message">This removes the player.</string>
+
+    <string name="map_title">%1$s\'s map</string>
+    <string name="color_game">Color game</string>
+    <string name="riddle_game">Riddle game</string>
+    <string name="my_pictures">My pictures</string>
+    <string name="toward_next">%1$d/10 to the next picture</string>
+    <string name="switch_player">Switch player</string>
+    <string name="add_test_wins">Test: add 10 wins</string>
+    <string name="home">Home</string>
+
+    <string name="level">Level %1$d</string>
+    <string name="color_instructions">Tap the boxes to pick colors, then check.</string>
+    <string name="check">Check</string>
+
+    <string name="riddle_level">Riddle level %1$d</string>
+    <string name="sample_riddle">What has keys but opens no locks?</string>
+    <string name="sample_answer">A piano</string>
+    <string name="sample_wrong_1">A map</string>
+    <string name="sample_wrong_2">A river</string>
+    <string name="sample_wrong_3">A clock</string>
+    <string name="try_again">Not that one. Try again.</string>
+
+    <string name="congratulations">Congratulations!</string>
+    <string name="completed_in">Tries: %1$d</string>
+    <string name="play_again">Play again</string>
+
+    <string name="locked">Locked: %1$d more wins</string>
+
+    <string name="picture_sun">Sunrise</string>
+    <string name="picture_mountain">Mountain</string>
+    <string name="picture_tree">Pine tree</string>
+    <string name="picture_boat">Sailboat</string>
+    <string name="picture_moon">Night moon</string>
+    <string name="picture_house">Cabin</string>
 </resources>
