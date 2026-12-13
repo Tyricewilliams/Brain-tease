@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.example.braintease.R
 
 @Composable
-fun RiddleScreen(level: Int, onWin: () -> Unit, onHome: () -> Unit) {
+fun RiddleScreen(level: Int, onWin: (tries: Int) -> Unit, onHome: () -> Unit) {
     // STAGE 1: one fixed riddle. Stage 4 downloads them from the API.
     val question = stringResource(R.string.sample_riddle)
     val answer = stringResource(R.string.sample_answer)
@@ -57,7 +57,7 @@ fun RiddleScreen(level: Int, onWin: () -> Unit, onHome: () -> Unit) {
                 onClick = {
                     if (choice == answer) {
                         solved = true
-                        onWin()
+                        onWin(wrongPicks.size + 1)
                     } else {
                         wrongPicks = wrongPicks + choice
                     }

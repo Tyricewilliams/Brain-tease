@@ -33,7 +33,7 @@ import com.example.braintease.model.Hint
 
 /** Stateful: connects the ViewModel to the drawing code. */
 @Composable
-fun ColorGameScreen(level: Int, onWin: () -> Unit, onHome: () -> Unit, vm: ColorViewModel = viewModel()) {
+fun ColorGameScreen(level: Int, onWin: (level: Int, tries: Int) -> Unit, onHome: () -> Unit, vm: ColorViewModel = viewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { vm.start(level) }
 
@@ -47,7 +47,9 @@ fun ColorGameScreen(level: Int, onWin: () -> Unit, onHome: () -> Unit, vm: Color
         ColorGameContent(
             state = state,
             onTap = vm::tap,
-            onCheck = { if (vm.check()) onWin() },
+            onCheck = {
+                if (vm.check()) onWin(vm.state.value.level, vm.state.value.tries)
+            },
             onHome = onHome
         )
     }

@@ -25,16 +25,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.braintease.R
+import com.example.braintease.model.Player
 
 @Composable
 fun PlayerScreen(
-    players: List<String>,
+    players: List<Player>,
+    addFailed: Boolean,
     onAdd: (String) -> Unit,
-    onDelete: (String) -> Unit,
-    onSelect: (String) -> Unit
+    onDelete: (Player) -> Unit,
+    onSelect: (Player) -> Unit
 ) {
     var name by rememberSaveable { mutableStateOf("") }
-    var toDelete by rememberSaveable { mutableStateOf<String?>(null) }
+    var toDeleteId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.who_is_playing), style = MaterialTheme.typography.headlineMedium)
@@ -45,32 +47,33 @@ fun PlayerScreen(
             singleLine = true
         )
         Button(onClick = { onAdd(name); name = "" }) { Text(stringResource(R.string.add_player)) }
+        if (addFailed) Text(stringResource(R.string.name_problem), color = MaterialTheme.colorScheme.error)
 
         LazyColumn {
-            items(players) { player ->
+            items(players, key = { it.id }) { player ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        player,
+                        player.name,
                         Modifier.weight(1f).clickable { onSelect(player) }.padding(vertical = 16.dp)
                     )
-                    TextButton(onClick = { toDelete = player }) { Text(stringResource(R.string.delete)) }
+                    TextButton(onClick = { toDeleteId = player.id }) { Text(stringResource(R.string.delete)) }
                 }
             }
         }
     }
 
-    toDelete?.let { player ->
+    players.find { it.id == toDeleteId }?.let { player ->
         AlertDialog(
-            onDismissRequest = { toDelete = null },
-            title = { Text(stringResource(R.string.delete_title, player)) },
+            onDismissRequest = { toDeleteId = null },
+            title = { Text(stringResource(R.string.delete_title, player.name)) },
             text = { Text(stringResource(R.string.delete_message)) },
             confirmButton = {
-                TextButton(onClick = { onDelete(player); toDelete = null }) {
+                TextButton(onClick = { onDelete(player); toDeleteId = null }) {
                     Text(stringResource(R.string.delete))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { toDelete = null }) { Text(stringResource(R.string.cancel)) }
+                TextButton(onClick = { toDeleteId = null }) { Text(stringResource(R.string.cancel)) }
             }
         )
     }
