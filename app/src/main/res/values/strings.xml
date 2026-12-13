@@ -21,6 +21,9 @@
     <string name="level">Level %1$d</string>
     <string name="color_instructions">Tap the boxes to pick colors, then check.</string>
     <string name="check">Check</string>
+    <string name="tries">Tries: %1$d</string>
+    <string name="not_quite">Not quite. Try again.</string>
+    <string name="hint_key">Last try: ✓ right box   ↔ wrong box   ✗ not needed</string>
 
     <string name="riddle_level">Riddle level %1$d</string>
     <string name="sample_riddle">What has keys but opens no locks?</string>

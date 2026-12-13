@@ -17,40 +17,37 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.braintease.R
 import com.example.braintease.model.BoxColor
+import com.example.braintease.model.Hint
 
-/** Stateful: owns the state and decides what happens. */
+/** Stateful: connects the ViewModel to the drawing code. */
 @Composable
-fun ColorGameScreen(level: Int, onWin: () -> Unit, onHome: () -> Unit) {
-    var boxes by rememberSaveable { mutableStateOf(List(4) { BoxColor.WHITE }) }
-    var solved by rememberSaveable { mutableStateOf(false) }
+fun ColorGameScreen(level: Int, onWin: () -> Unit, onHome: () -> Unit, vm: ColorViewModel = viewModel()) {
+    val state by vm.state.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { vm.start(level) }
 
-    if (solved) {
+    if (state.solved) {
         WinContent(
-            tries = 1,
-            onPlayAgain = { boxes = List(4) { BoxColor.WHITE }; solved = false },
+            tries = state.tries,
+            onPlayAgain = { vm.newRound(level) },
             onHome = onHome
         )
     } else {
         ColorGameContent(
-            level = level,
-            boxes = boxes,
-            onTap = { index ->
-                boxes = boxes.mapIndexed { i, color -> if (i == index) color.next() else color }
-            },
-            // STAGE 1: any filled row wins. Stage 2 adds the hidden target and hints.
-            onCheck = { solved = true; onWin() },
+            state = state,
+            onTap = vm::tap,
+            onCheck = { if (vm.check()) onWin() },
             onHome = onHome
         )
     }
@@ -59,8 +56,7 @@ fun ColorGameScreen(level: Int, onWin: () -> Unit, onHome: () -> Unit) {
 /** Stateless: only draws what it is given and reports taps. */
 @Composable
 private fun ColorGameContent(
-    level: Int,
-    boxes: List<BoxColor>,
+    state: ColorUiState,
     onTap: (Int) -> Unit,
     onCheck: () -> Unit,
     onHome: () -> Unit
@@ -70,36 +66,59 @@ private fun ColorGameContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text(stringResource(R.string.level, level), style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(R.string.level, state.level), style = MaterialTheme.typography.headlineMedium)
         Text(stringResource(R.string.color_instructions))
+        Text(stringResource(R.string.tries, state.tries))
 
-        boxes.indices.chunked(5).forEach { row ->
+        BoxRows(state.boxes, onTap = onTap)
+
+        Button(
+            onClick = onCheck,
+            enabled = state.boxes.isNotEmpty() && BoxColor.WHITE !in state.boxes
+        ) {
+            Text(stringResource(R.string.check))
+        }
+        if (state.tries > 0) Text(stringResource(R.string.not_quite))
+        if (state.hints.isNotEmpty()) {
+            Text(stringResource(R.string.hint_key))
+            BoxRows(state.lastGuess, hints = state.hints)
+        }
+        TextButton(onClick = onHome) { Text(stringResource(R.string.home)) }
+    }
+}
+
+/** Boxes in rows of 5, so 10 boxes fit on a phone. */
+@Composable
+private fun BoxRows(
+    colors: List<BoxColor>,
+    hints: List<Hint> = emptyList(),
+    onTap: ((Int) -> Unit)? = null
+) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        colors.indices.chunked(5).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { i ->
-                    Box(
-                        Modifier
-                            .size(56.dp)
-                            .background(boxes[i].toColor())
-                            .border(2.dp, Color.DarkGray)
-                            .clickable { onTap(i) },
-                        contentAlignment = Alignment.Center
-                    ) {
+                    var box = Modifier
+                        .size(56.dp)
+                        .background(colors[i].toColor())
+                        .border(2.dp, Color.DarkGray)
+                    if (onTap != null) box = box.clickable { onTap(i) }
+
+                    Box(box, contentAlignment = Alignment.Center) {
                         // A letter as well as a color, for color-blind players.
-                        if (boxes[i] != BoxColor.WHITE) {
-                            Text(
-                                boxes[i].name.take(1),
-                                color = if (boxes[i] == BoxColor.YELLOW) Color.Black else Color.White
-                            )
-                        }
+                        val letter = if (colors[i] == BoxColor.WHITE) "" else colors[i].name.take(1)
+                        val mark = hints.getOrNull(i)?.symbol ?: ""
+                        Text(
+                            letter + mark,
+                            color = if (colors[i] == BoxColor.YELLOW) Color.Black else Color.White
+                        )
                     }
                 }
             }
         }
-
-        Button(onClick = onCheck, enabled = BoxColor.WHITE !in boxes) {
-            Text(stringResource(R.string.check))
-        }
-        TextButton(onClick = onHome) { Text(stringResource(R.string.home)) }
     }
 }
 
@@ -114,5 +133,8 @@ private fun BoxColor.toColor(): Color = when (this) {
 @Preview(showBackground = true)
 @Composable
 private fun ColorGamePreview() {
-    ColorGameContent(1, List(4) { BoxColor.WHITE }, onTap = {}, onCheck = {}, onHome = {})
+    ColorGameContent(
+        state = ColorUiState(boxes = List(4) { BoxColor.WHITE }),
+        onTap = {}, onCheck = {}, onHome = {}
+    )
 }
