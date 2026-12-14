@@ -31,6 +31,7 @@ private const val NOBODY = 0L
 @OptIn(ExperimentalCoroutinesApi::class)
 class PlayerViewModel(app: Application, private val saved: SavedStateHandle) : AndroidViewModel(app) {
     private val repo = GameRepository(AppDatabase.get(app).gameDao())
+    private val wordDao = AppDatabase.get(app).wordDao()
 
     // Only the id is kept here. It survives even if Android kills the app in the background.
     private val playerId = saved.getStateFlow(PLAYER_ID, NOBODY)
@@ -50,6 +51,11 @@ class PlayerViewModel(app: Application, private val saved: SavedStateHandle) : A
                 else repo.stats(id).onStart<PlayerStats?> { emit(null) }
             source
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** When the player last finished a daily word, or null if never. */
+    val wordCompletedAt: StateFlow<Long?> =
+        playerId.flatMapLatest { id -> wordDao.lastCompletedAt(id) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val _addFailed = MutableStateFlow(false)
     val addFailed: StateFlow<Boolean> = _addFailed.asStateFlow()

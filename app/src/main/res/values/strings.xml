@@ -15,7 +15,7 @@
     <string name="riddle_game">Riddle game</string>
     <string name="my_pictures">My pictures</string>
     <string name="toward_next">%1$d/10 to the next picture</string>
-    <string name="switch_player">Switch player</string>
+    <string name="switch_player">← Switch player</string>
     <string name="home">Home</string>
 
     <string name="level">Level %1$d</string>
@@ -44,4 +44,37 @@
     <string name="picture_boat">Sailboat</string>
     <string name="picture_moon">Night moon</string>
     <string name="picture_house">Cabin</string>
+
+    <string name="daily_word">Daily word</string>
+    <string name="daily_word_done">Daily word (done for today)</string>
+    <string name="back_to_map">← Map</string>
+    <string name="enter">Enter</string>
+    <string name="erase">⌫ Erase</string>
+    <string name="not_a_word">That word is not in the list.</string>
+    <string name="word_was">The word was %1$s.</string>
+    <string name="come_back">A new word arrives at 6:00 AM.</string>
+
+    <string name="how_to_play">How to play</string>
+    <string name="start">Start</string>
+    <string-array name="how_color">
+        <item>The boxes hide a secret mix of red, green, yellow and blue. Colors can repeat.</item>
+        <item>Tap a box to change its color: red, green, yellow, blue, then red again.</item>
+        <item>Color every box, then press Check.</item>
+        <item>From your second wrong try, marks show how your last guess did: ✓ right box, ↔ wrong box, ✗ not needed.</item>
+        <item>Tries are unlimited. You start with 4 boxes and get one more every 10 levels, up to 10.</item>
+        <item>Leaving the game starts a new secret mix.</item>
+    </string-array>
+    <string-array name="how_riddle">
+        <item>Read the riddle and tap an answer.</item>
+        <item>A wrong answer turns gray. Keep guessing until you get it.</item>
+        <item>Every solved riddle counts toward your next picture.</item>
+        <item>Without internet, you get saved or built-in riddles.</item>
+    </string-array>
+    <string-array name="how_word">
+        <item>Guess the hidden 5-letter word in 6 tries.</item>
+        <item>Type with the on-screen keys, then press Enter. Only words in the list count.</item>
+        <item>Green: right letter, right spot. Yellow: right letter, wrong spot. Gray: no more of that letter in the word.</item>
+        <item>One word per day. A new one arrives at 6:00 AM.</item>
+        <item>A win counts toward your next picture.</item>
+    </string-array>
 </resources>

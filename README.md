@@ -11,8 +11,10 @@ Final project for CSC 438 Mobile Application Development, CUNY College of Staten
   - Starts with 4 boxes and adds one every 10 levels, up to 10.
   - Per-box hints from the second wrong try on a puzzle.
 - **Riddle game:** multiple-choice riddles from an online API. Keep guessing until correct.
+- **Daily word:** guess a 5-letter word in 6 tries, once a day per player. A new word arrives at 6:00 AM.
+  The word lists come from the MIT-licensed `an-array-of-english-words` package (see `words-license.txt`).
 - **Home map:** shows progress toward the next reward.
-- **Picture unlocks:** every 10 completed challenges (either game) unlocks a picture, shown in a scrollable list.
+- **Picture unlocks:** every 10 completed challenges (any game) unlocks a picture, shown in a scrollable list.
 
 ## Tech stack
 | Area | Tool |

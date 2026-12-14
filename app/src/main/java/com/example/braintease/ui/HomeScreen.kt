@@ -36,6 +36,7 @@ import com.example.braintease.model.Rewards
 fun HomeScreen(
     playerName: String,
     totalWins: Int,
+    wordDone: Boolean,
     onNavigate: (Screen) -> Unit,
     onSwitchPlayer: () -> Unit
 ) {
@@ -45,12 +46,16 @@ fun HomeScreen(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+        TextButton(onClick = onSwitchPlayer) { Text(stringResource(R.string.switch_player)) }
         Text(stringResource(R.string.map_title, playerName), style = MaterialTheme.typography.headlineMedium)
         Button(onClick = { onNavigate(Screen.Colors) }, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.color_game))
         }
         Button(onClick = { onNavigate(Screen.Riddles) }, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.riddle_game))
+        }
+        Button(onClick = { onNavigate(Screen.Word) }, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(if (wordDone) R.string.daily_word_done else R.string.daily_word))
         }
         OutlinedButton(onClick = { onNavigate(Screen.Pictures) }, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.my_pictures))
@@ -61,7 +66,6 @@ fun HomeScreen(
             Text(stringResource(R.string.toward_next, totalWins % Rewards.WINS_PER_PICTURE))
         }
         ProgressMap(totalWins)
-        TextButton(onClick = onSwitchPlayer) { Text(stringResource(R.string.switch_player)) }
     }
 }
 
@@ -116,5 +120,5 @@ private fun ProgressMap(total: Int) {
 @Preview(showBackground = true)
 @Composable
 private fun HomeScreenPreview() {
-    HomeScreen("Sam", totalWins = 4, onNavigate = {}, onSwitchPlayer = {})
+    HomeScreen("Sam", totalWins = 4, wordDone = false, onNavigate = {}, onSwitchPlayer = {})
 }

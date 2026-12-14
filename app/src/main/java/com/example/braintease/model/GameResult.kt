@@ -5,7 +5,7 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
-enum class GameType { COLOR, RIDDLE }
+enum class GameType { COLOR, RIDDLE, WORD }
 
 /** One row = one challenge a player finished. This is the save data. */
 @Entity(
