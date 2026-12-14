@@ -62,10 +62,15 @@ fun BrainTeaseApp(modifier: Modifier = Modifier, vm: PlayerViewModel = viewModel
             }
         }
         composable(Screen.Riddles.name) {
-            stats?.let { s ->
+            val s = stats
+            val player = current
+            if (s != null && player != null) {
                 RiddleScreen(
+                    playerId = player.id,
                     level = s.riddleWins + 1,
-                    onWin = { tries -> vm.recordWin(GameType.RIDDLE, s.riddleWins + 1, tries) },
+                    onWin = { tries, riddleId ->
+                        vm.recordWin(GameType.RIDDLE, s.riddleWins + 1, tries, riddleId)
+                    },
                     onHome = goHome
                 )
             }

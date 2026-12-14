@@ -64,10 +64,10 @@ class PlayerViewModel(app: Application, private val saved: SavedStateHandle) : A
         viewModelScope.launch { repo.deletePlayer(player) }
     }
 
-    fun recordWin(type: GameType, level: Int, tries: Int) {
+    fun recordWin(type: GameType, level: Int, tries: Int, riddleId: Long? = null) {
         val id = playerId.value
         if (id == NOBODY) return
-        viewModelScope.launch { repo.recordWin(id, type, level, tries) }
+        viewModelScope.launch { repo.recordWin(id, type, level, tries, riddleId) }
     }
 
     /** Testing only: remove with the button before the presentation. */

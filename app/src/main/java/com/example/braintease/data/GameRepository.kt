@@ -19,7 +19,10 @@ class GameRepository(private val dao: GameDao) {
 
     suspend fun deletePlayer(player: Player) = dao.deletePlayer(player)
 
-    suspend fun recordWin(playerId: Long, type: GameType, level: Int, tries: Int) {
-        dao.addResult(GameResult(playerId = playerId, type = type, level = level, tries = tries))
+    /** riddleId is only given for riddle wins, so a solved riddle does not come back. */
+    suspend fun recordWin(playerId: Long, type: GameType, level: Int, tries: Int, riddleId: Long? = null) {
+        dao.addResult(
+            GameResult(playerId = playerId, type = type, level = level, tries = tries, riddleId = riddleId)
+        )
     }
 }

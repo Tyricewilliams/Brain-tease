@@ -7,41 +7,35 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.braintease.R
 
 @Composable
-fun RiddleScreen(level: Int, onWin: (tries: Int) -> Unit, onHome: () -> Unit) {
-    // STAGE 1: one fixed riddle. Stage 4 downloads them from the API.
-    val question = stringResource(R.string.sample_riddle)
-    val answer = stringResource(R.string.sample_answer)
-    val choices = listOf(
-        stringResource(R.string.sample_wrong_1),
-        answer,
-        stringResource(R.string.sample_wrong_2),
-        stringResource(R.string.sample_wrong_3)
-    )
-    var wrongPicks by rememberSaveable { mutableStateOf(emptySet<String>()) }
-    var solved by rememberSaveable { mutableStateOf(false) }
+fun RiddleScreen(
+    playerId: Long,
+    level: Int,
+    onWin: (tries: Int, riddleId: Long) -> Unit,
+    onHome: () -> Unit,
+    vm: RiddleViewModel = viewModel()
+) {
+    val state by vm.state.collectAsStateWithLifecycle()
+    LaunchedEffect(playerId) { vm.start(playerId) }
 
-    if (solved) {
-        WinContent(
-            tries = wrongPicks.size + 1,
-            onPlayAgain = { wrongPicks = emptySet(); solved = false },
-            onHome = onHome
-        )
+    if (state.solved) {
+        WinContent(tries = state.tries, onPlayAgain = { vm.newRound(playerId) }, onHome = onHome)
         return
     }
 
@@ -51,22 +45,23 @@ fun RiddleScreen(level: Int, onWin: (tries: Int) -> Unit, onHome: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(stringResource(R.string.riddle_level, level), style = MaterialTheme.typography.headlineMedium)
-        Text(question, style = MaterialTheme.typography.titleLarge)
-        choices.forEach { choice ->
-            OutlinedButton(
-                onClick = {
-                    if (choice == answer) {
-                        solved = true
-                        onWin(wrongPicks.size + 1)
-                    } else {
-                        wrongPicks = wrongPicks + choice
-                    }
-                },
-                enabled = choice !in wrongPicks,
-                modifier = Modifier.fillMaxWidth()
-            ) { Text(choice) }
+
+        val round = state.round
+        if (round == null) {
+            CircularProgressIndicator()
+        } else {
+            Text(round.riddle.question, style = MaterialTheme.typography.titleLarge)
+            round.choices.forEach { choice ->
+                OutlinedButton(
+                    onClick = {
+                        if (vm.pick(choice)) onWin(vm.state.value.tries, round.riddle.id)
+                    },
+                    enabled = choice !in state.wrongPicks,
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text(choice) }
+            }
+            if (state.wrongPicks.isNotEmpty()) Text(stringResource(R.string.try_again))
         }
-        if (wrongPicks.isNotEmpty()) Text(stringResource(R.string.try_again))
         TextButton(onClick = onHome) { Text(stringResource(R.string.home)) }
     }
 }
