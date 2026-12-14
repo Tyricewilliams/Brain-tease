@@ -20,6 +20,7 @@ fun BrainTeaseApp(modifier: Modifier = Modifier, vm: PlayerViewModel = viewModel
     val current by vm.current.collectAsStateWithLifecycle()
     val stats by vm.stats.collectAsStateWithLifecycle()
     val addFailed by vm.addFailed.collectAsStateWithLifecycle()
+    val unlocked by vm.unlocked.collectAsStateWithLifecycle()
 
     val goHome: () -> Unit = { navController.popBackStack(Screen.Home.name, inclusive = false) }
 
@@ -47,8 +48,7 @@ fun BrainTeaseApp(modifier: Modifier = Modifier, vm: PlayerViewModel = viewModel
                 onNavigate = { screen -> navController.navigate(screen.name) },
                 onSwitchPlayer = {
                     navController.popBackStack(Screen.Players.name, inclusive = false)
-                },
-                onAddTestWins = vm::addTestWins
+                }
             )
         }
         composable(Screen.Colors.name) {
@@ -56,6 +56,7 @@ fun BrainTeaseApp(modifier: Modifier = Modifier, vm: PlayerViewModel = viewModel
             stats?.let { s ->
                 ColorGameScreen(
                     level = s.colorWins + 1,
+                    unlocked = unlocked,
                     onWin = { level, tries -> vm.recordWin(GameType.COLOR, level, tries) },
                     onHome = goHome
                 )
@@ -68,6 +69,7 @@ fun BrainTeaseApp(modifier: Modifier = Modifier, vm: PlayerViewModel = viewModel
                 RiddleScreen(
                     playerId = player.id,
                     level = s.riddleWins + 1,
+                    unlocked = unlocked,
                     onWin = { tries, riddleId ->
                         vm.recordWin(GameType.RIDDLE, s.riddleWins + 1, tries, riddleId)
                     },

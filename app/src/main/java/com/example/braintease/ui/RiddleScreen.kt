@@ -22,11 +22,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.braintease.R
+import com.example.braintease.model.Picture
 
 @Composable
 fun RiddleScreen(
     playerId: Long,
     level: Int,
+    unlocked: Picture?,
     onWin: (tries: Int, riddleId: Long) -> Unit,
     onHome: () -> Unit,
     vm: RiddleViewModel = viewModel()
@@ -35,7 +37,7 @@ fun RiddleScreen(
     LaunchedEffect(playerId) { vm.start(playerId) }
 
     if (state.solved) {
-        WinContent(tries = state.tries, onPlayAgain = { vm.newRound(playerId) }, onHome = onHome)
+        WinContent(tries = state.tries, unlocked = unlocked, onPlayAgain = { vm.newRound(playerId) }, onHome = onHome)
         return
     }
 

@@ -3,13 +3,13 @@
 A brain teaser game for Android, built with Kotlin and Jetpack Compose.
 Final project for CSC 438 Mobile Application Development, CUNY College of Staten Island, Fall 2026.
 
-**Current state:** project skeleton. The features below are planned and not in the app yet.
+**Current state:** all the features below are built.
 
-## Planned features
+## Features
 - **Player profiles:** separate saved progress for each player on the device.
 - **Color game:** match a hidden combination of red, green, yellow and blue boxes.
   - Starts with 4 boxes and adds one every 10 levels, up to 10.
-  - Per-box hints after 2 wrong tries in a row.
+  - Per-box hints from the second wrong try on a puzzle.
 - **Riddle game:** multiple-choice riddles from an online API. Keep guessing until correct.
 - **Home map:** shows progress toward the next reward.
 - **Picture unlocks:** every 10 completed challenges (either game) unlocks a picture, shown in a scrollable list.
@@ -52,4 +52,4 @@ Final project for CSC 438 Mobile Application Development, CUNY College of Staten
 
 ## Team
 - Tyrice Williams
-- _Add group members here_
+- Irrisa

@@ -5,10 +5,13 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.example.braintease.data.AppDatabase
+import com.example.braintease.data.Datasource
 import com.example.braintease.data.GameRepository
 import com.example.braintease.model.GameType
+import com.example.braintease.model.Picture
 import com.example.braintease.model.Player
 import com.example.braintease.model.PlayerStats
+import com.example.braintease.model.Rewards
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -51,6 +54,12 @@ class PlayerViewModel(app: Application, private val saved: SavedStateHandle) : A
     private val _addFailed = MutableStateFlow(false)
     val addFailed: StateFlow<Boolean> = _addFailed.asStateFlow()
 
+    private val pictures = Datasource().loadPictures()
+
+    /** The picture unlocked by the latest win, shown on the congratulations screen. */
+    private val _unlocked = MutableStateFlow<Picture?>(null)
+    val unlocked: StateFlow<Picture?> = _unlocked.asStateFlow()
+
     fun select(player: Player) {
         _addFailed.value = false
         saved[PLAYER_ID] = player.id
@@ -67,12 +76,9 @@ class PlayerViewModel(app: Application, private val saved: SavedStateHandle) : A
     fun recordWin(type: GameType, level: Int, tries: Int, riddleId: Long? = null) {
         val id = playerId.value
         if (id == NOBODY) return
+        // Set before saving, so it is ready when the congratulations screen draws.
+        val totalAfterWin = (stats.value?.total ?: 0) + 1
+        _unlocked.value = Rewards.unlockedIndex(totalAfterWin, pictures.size)?.let { pictures[it] }
         viewModelScope.launch { repo.recordWin(id, type, level, tries, riddleId) }
-    }
-
-    /** Testing only: remove with the button before the presentation. */
-    fun addTestWins() {
-        val start = stats.value?.colorWins ?: return
-        repeat(10) { recordWin(GameType.COLOR, level = start + it + 1, tries = 1) }
     }
 }

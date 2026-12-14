@@ -1,6 +1,5 @@
 package com.example.braintease.ui
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import com.example.braintease.model.BoxColor
 import com.example.braintease.model.ColorGame
@@ -33,8 +32,6 @@ class ColorViewModel : ViewModel() {
 
     fun newRound(level: Int) {
         target = ColorGame.newTarget(level)
-        // Testing only: read the answer in Logcat. Remove before the presentation.
-        Log.d("ColorGame", "Level $level target: $target")
         _state.value = ColorUiState(level = level, boxes = List(target.size) { BoxColor.WHITE })
     }
 

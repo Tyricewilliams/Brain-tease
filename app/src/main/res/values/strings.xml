@@ -16,7 +16,6 @@
     <string name="my_pictures">My pictures</string>
     <string name="toward_next">%1$d/10 to the next picture</string>
     <string name="switch_player">Switch player</string>
-    <string name="add_test_wins">Test: add 10 wins</string>
     <string name="home">Home</string>
 
     <string name="level">Level %1$d</string>
@@ -29,11 +28,15 @@
     <string name="riddle_level">Riddle level %1$d</string>
     <string name="try_again">Not that one. Try again.</string>
 
+    <string name="no_players">Add a player to start.</string>
+    <string name="all_unlocked">All pictures unlocked!</string>
+    <string name="unlocked">You unlocked a new picture: %1$s</string>
+
     <string name="congratulations">Congratulations!</string>
     <string name="completed_in">Tries: %1$d</string>
     <string name="play_again">Play again</string>
 
-    <string name="locked">Locked: %1$d more wins</string>
+    <string name="locked">Locked. Wins needed: %1$d</string>
 
     <string name="picture_sun">Sunrise</string>
     <string name="picture_mountain">Mountain</string>

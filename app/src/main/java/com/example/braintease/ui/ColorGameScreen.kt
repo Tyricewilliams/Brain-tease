@@ -28,18 +28,25 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.braintease.R
+import com.example.braintease.model.Picture
 import com.example.braintease.model.BoxColor
 import com.example.braintease.model.Hint
 
 /** Stateful: connects the ViewModel to the drawing code. */
 @Composable
-fun ColorGameScreen(level: Int, onWin: (level: Int, tries: Int) -> Unit, onHome: () -> Unit, vm: ColorViewModel = viewModel()) {
+fun ColorGameScreen(
+    level: Int,
+    unlocked: Picture?,
+    onWin: (level: Int, tries: Int) -> Unit, onHome: () -> Unit,
+    vm: ColorViewModel = viewModel()
+) {
     val state by vm.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { vm.start(level) }
 
     if (state.solved) {
         WinContent(
             tries = state.tries,
+            unlocked = unlocked,
             onPlayAgain = { vm.newRound(level) },
             onHome = onHome
         )

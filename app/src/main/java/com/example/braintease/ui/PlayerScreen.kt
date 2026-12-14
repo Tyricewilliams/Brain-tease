@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -46,17 +47,22 @@ fun PlayerScreen(
             label = { Text(stringResource(R.string.new_player_name)) },
             singleLine = true
         )
-        Button(onClick = { onAdd(name); name = "" }) { Text(stringResource(R.string.add_player)) }
+        Button(onClick = { onAdd(name); name = "" }, enabled = name.isNotBlank()) { Text(stringResource(R.string.add_player)) }
         if (addFailed) Text(stringResource(R.string.name_problem), color = MaterialTheme.colorScheme.error)
 
-        LazyColumn {
+        if (players.isEmpty()) Text(stringResource(R.string.no_players))
+
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(players, key = { it.id }) { player ->
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        player.name,
-                        Modifier.weight(1f).clickable { onSelect(player) }.padding(vertical = 16.dp)
-                    )
-                    TextButton(onClick = { toDeleteId = player.id }) { Text(stringResource(R.string.delete)) }
+                Card(Modifier.fillMaxWidth().clickable { onSelect(player) }) {
+                    Row(Modifier.padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            player.name,
+                            Modifier.weight(1f).padding(vertical = 16.dp),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        TextButton(onClick = { toDeleteId = player.id }) { Text(stringResource(R.string.delete)) }
+                    }
                 }
             }
         }
